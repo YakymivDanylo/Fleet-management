@@ -52,7 +52,22 @@ cd lab8 && docker compose up -d          # LocalStack 3.8
 ```
 Облікові дані фіктивні (`AWS_ACCESS_KEY_ID=test`, `AWS_SECRET_ACCESS_KEY=test`, регіон `us-east-1`); усі виклики йдуть з `--endpoint-url=http://localhost:4566`.
 
-![LocalStack запущено](screenshots/01-localstack-running.png)
+```text
+$ docker compose up -d
+NAME         IMAGE                       COMMAND                  SERVICE      CREATED         STATUS                   PORTS
+localstack   localstack/localstack:3.8   "docker-entrypoint.sh"   localstack   2 minutes ago   Up 2 minutes (healthy)   0.0.0.0:4566->4566/tcp, [::]:4566->4566/tcp
+
+$ curl localhost:4566/_localstack/health (selected)
+{
+  "lambda": "running",
+  "apigateway": "running",
+  "dynamodb": "running",
+  "iam": "running",
+  "logs": "running"
+}
+
+aws-cli/1.46.3 Python/3.13.15 Windows/11 botocore/1.43.62
+```
 
 ### 3.2 Автоматичне розгортання — `deploy.sh`
 Скрипт ідемпотентний (повторний запуск оновлює код Lambda й перестворює API) і виконує:
@@ -63,10 +78,65 @@ cd lab8 && docker compose up -d          # LocalStack 3.8
 4. `aws lambda create-function` (runtime `python3.12`, змінна `TABLE_NAME=items`) + `wait function-active-v2`;
 5. API Gateway: `create-rest-api` → ресурси `/items`, `/items/{id}` → `put-method` + `put-integration --type AWS_PROXY` для чотирьох методів → `lambda add-permission` → `create-deployment --stage-name dev`.
 
-![Виконання deploy.sh](screenshots/02-deploy.png)
+```text
+$ bash deploy.sh
+==> 1. Package Lambda
+==> 2. DynamoDB table
+table exists
+==> 3. IAM role
+role exists
+==> 4. Lambda function
+==> 5. API Gateway
+==> Done. Base URL:
+http://localhost:4566/restapis/vfb9aqj3dn/dev/_user_request_/items
+```
 
 ### 3.3 Створені ресурси
-![Таблиця, Lambda і маршрути API Gateway](screenshots/03-resources.png)
+```text
+$ aws dynamodb describe-table --table-name items
+{
+    "Name": "items",
+    "Status": "ACTIVE",
+    "Key": [
+        {
+            "AttributeName": "id",
+            "KeyType": "HASH"
+        }
+    ],
+    "Billing": "PAY_PER_REQUEST"
+}
+$ aws lambda get-function-configuration --function-name items-handler
+{
+    "Name": "items-handler",
+    "Runtime": "python3.12",
+    "Handler": "handler.handler",
+    "State": "Active",
+    "Env": {
+        "TABLE_NAME": "items"
+    }
+}
+$ aws apigateway get-resources
+[
+    {
+        "path": "/",
+        "methods": []
+    },
+    {
+        "path": "/items",
+        "methods": [
+            "POST",
+            "GET"
+        ]
+    },
+    {
+        "path": "/items/{id}",
+        "methods": [
+            "GET",
+            "DELETE"
+        ]
+    }
+]
+```
 
 ## 4. Реалізація Lambda
 `lambda/handler.py` — одна функція-обробник у форматі API Gateway proxy. За `httpMethod` та наявністю `pathParameters.id` викликається `create_item / list_items / get_item / delete_item`. Особливості:
@@ -80,11 +150,46 @@ cd lab8 && docker compose up -d          # LocalStack 3.8
 ## 5. Перевірка HTTP-клієнтом
 Базова адреса: `http://localhost:4566/restapis/<api-id>/dev/_user_request_/items`. Скрипт `test.sh` виконує повний цикл:
 
-![Результат test.sh](screenshots/04-http-tests.png)
+```text
+### POST /items
+{"id": "abc5567e-8843-49e9-b877-13fd9f258cf7", "name": "Laptop", "description": "Dell XPS", "created_at": "2026-11-24T20:13:00.830137+00:00"}
+[HTTP 201]
+### POST /items (invalid body)
+{"error": "field 'name' is required"}
+[HTTP 400]
+### GET /items/abc5567e-8843-49e9-b877-13fd9f258cf7
+{"name": "Laptop", "description": "Dell XPS", "created_at": "2026-11-24T20:13:00.830137+00:00", "id": "abc5567e-8843-49e9-b877-13fd9f258cf7"}
+[HTTP 200]
+### GET /items
+{"items": [{"name": "Laptop", "description": "Dell XPS", "created_at": "2026-11-24T20:13:00.830137+00:00", "id": "abc5567e-8843-49e9-b877-13fd9f258cf7"}]}
+[HTTP 200]
+### DELETE /items/abc5567e-8843-49e9-b877-13fd9f258cf7
+[HTTP 204]
+### GET /items/abc5567e-8843-49e9-b877-13fd9f258cf7 (after delete)
+{"error": "item not found"}
+[HTTP 404]
+```
 
 Дані фізично зберігаються в DynamoDB — перевірка через `aws dynamodb scan`:
 
-![Вміст таблиці DynamoDB](screenshots/05-dynamodb-scan.png)
+```text
+$ curl -X POST .../items (Monitor)
+{"id": "9cb576c1-fb63-4380-b5c6-cf4ff1900643", "name": "Monitor", "description": "4K", "created_at": "2026-11-24T20:13:17.831855+00:00"}
+
+$ aws dynamodb scan --table-name items
+[
+    {
+        "id": "5a6469d4-e393-4cc5-a34d-19aa93605160",
+        "name": "Phone",
+        "description": ""
+    },
+    {
+        "id": "9cb576c1-fb63-4380-b5c6-cf4ff1900643",
+        "name": "Monitor",
+        "description": "4K"
+    }
+]
+```
 
 ## 6. Запуск з нуля
 ```bash
