@@ -1,0 +1,76 @@
+{
+ "summary": [
+  {
+   "phase": "baseline",
+   "requests": 978,
+   "errors": 0,
+   "error_rate_pct": 0.0,
+   "avg_latency_ms": 9.4
+  },
+  {
+   "phase": "errors",
+   "requests": 1581,
+   "errors": 831,
+   "error_rate_pct": 52.6,
+   "avg_latency_ms": 3.6
+  },
+  {
+   "phase": "latency",
+   "requests": 366,
+   "errors": 0,
+   "error_rate_pct": 0.0,
+   "avg_latency_ms": 610.3
+  },
+  {
+   "phase": "recovery",
+   "requests": 1585,
+   "errors": 0,
+   "error_rate_pct": 0.0,
+   "avg_latency_ms": 9.9
+  }
+ ],
+ "transitions": [
+  {
+   "t": "2026-11-28T11:39:06.619821+00:00",
+   "alarm": "lab10-high-errors",
+   "from": null,
+   "to": "OK",
+   "phase": "baseline"
+  },
+  {
+   "t": "2026-11-28T11:39:06.619866+00:00",
+   "alarm": "lab10-high-latency",
+   "from": null,
+   "to": "OK",
+   "phase": "baseline"
+  },
+  {
+   "t": "2026-11-28T11:40:18.389120+00:00",
+   "alarm": "lab10-high-errors",
+   "from": "OK",
+   "to": "ALARM",
+   "phase": "errors"
+  },
+  {
+   "t": "2026-11-28T11:41:38.326472+00:00",
+   "alarm": "lab10-high-latency",
+   "from": "OK",
+   "to": "ALARM",
+   "phase": "latency"
+  },
+  {
+   "t": "2026-11-28T11:42:07.013494+00:00",
+   "alarm": "lab10-high-errors",
+   "from": "ALARM",
+   "to": "OK",
+   "phase": "latency"
+  },
+  {
+   "t": "2026-11-28T11:43:08.538585+00:00",
+   "alarm": "lab10-high-latency",
+   "from": "ALARM",
+   "to": "OK",
+   "phase": "recovery"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+=== 1. Distribution across 3 instances (300 sequential requests via LB) ===
+
+--- balanced ---
+  app-1        99  ( 33.0%)
+  app-2       100  ( 33.3%)
+  app-3       101  ( 33.7%)
+  total=300 time=4.06s rps=74 avg=13.4ms p95=26.5ms
+
+=== 2. Instance app-2 stopped (docker stop lab9-app2) ===
+
+--- app-2 down ---
+  app-1       150  ( 50.0%)
+  app-3       150  ( 50.0%)
+  total=300 time=4.46s rps=67 avg=14.8ms p95=26.7ms
+
+=== 3. Instance app-2 restored (docker start lab9-app2) ===
+  app-2 healthy again after 0.5s
+
+--- app-2 restored ---
+  app-1       101  ( 33.7%)
+  app-2        99  ( 33.0%)
+  app-3       100  ( 33.3%)
+  total=300 time=3.58s rps=84 avg=11.8ms p95=20.9ms
+
+=== 4. With vs without balancer (1000 requests, 30 concurrent clients) ===
+
+--- WITH balancer (3 instances) ---
+  app-1       333  ( 33.3%)
+  app-2       334  ( 33.4%)
+  app-3       333  ( 33.3%)
+  total=1000 time=3.62s rps=277 avg=107.1ms p95=148.9ms
+
+--- WITHOUT balancer (single instance app-1) ---
+  app-1      1000  (100.0%)
+  total=1000 time=3.72s rps=269 avg=109.6ms p95=150.3ms
+
+=== 5. Failure of the only instance, no balancer (docker stop lab9-app1) ===
+
+--- direct to stopped app-1 ---
+  ERROR        20  (100.0%)
+  total=20 time=81.78s rps=0 avg=4089.1ms p95=4105.9ms
+
+--- same moment, via balancer ---
+  app-2        10  ( 50.0%)
+  app-3        10  ( 50.0%)
+  total=20 time=1.27s rps=16 avg=63.3ms p95=977.9ms
+
+=== 6. /health reports 503 on app-3 (POST /chaos?healthy=false) ===
+
+--- GET /health via balancer ---
+  app-1        15  ( 50.0%)
+  app-2        15  ( 50.0%)
+  total=30 time=0.35s rps=86 avg=11.4ms p95=20.9ms
+
+--- after app-3 recovered ---
+  app-1        10  ( 33.3%)
+  app-2        11  ( 36.7%)
+  app-3         9  ( 30.0%)
+  total=30 time=0.39s rps=77 avg=12.8ms p95=27.0ms
+
+Saved charts to C:\Users\dryak\Uni\Web_Python\docs\lab9\evidence
