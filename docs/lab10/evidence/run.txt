@@ -1,0 +1,45 @@
+initial alarm states: {'lab10-high-errors': 'OK', 'lab10-high-latency': 'OK'}
+== phase baseline: error_rate=0.0 delay_ms=0 for 60s
+   lab10-high-errors: None -> OK
+   lab10-high-latency: None -> OK
+== phase errors: error_rate=0.5 delay_ms=0 for 75s
+   lab10-high-errors: OK -> ALARM
+== phase latency: error_rate=0.0 delay_ms=600 for 75s
+   lab10-high-latency: OK -> ALARM
+   lab10-high-errors: ALARM -> OK
+== phase recovery: error_rate=0.0 delay_ms=0 for 75s
+   lab10-high-latency: ALARM -> OK
+
+phase summary (GetMetricData, period 10 s):
+  {'phase': 'baseline', 'requests': 978, 'errors': 0, 'error_rate_pct': 0.0, 'avg_latency_ms': 9.4}
+  {'phase': 'errors', 'requests': 1581, 'errors': 831, 'error_rate_pct': 52.6, 'avg_latency_ms': 3.6}
+  {'phase': 'latency', 'requests': 366, 'errors': 0, 'error_rate_pct': 0.0, 'avg_latency_ms': 610.3}
+  {'phase': 'recovery', 'requests': 1585, 'errors': 0, 'error_rate_pct': 0.0, 'avg_latency_ms': 9.9}
+
+alarm transitions:
+  2026-11-28T11:39:06.619821+00:00  lab10-high-errors: None -> OK  (during baseline)
+  2026-11-28T11:39:06.619866+00:00  lab10-high-latency: None -> OK  (during baseline)
+  2026-11-28T11:40:18.389120+00:00  lab10-high-errors: OK -> ALARM  (during errors)
+  2026-11-28T11:41:38.326472+00:00  lab10-high-latency: OK -> ALARM  (during latency)
+  2026-11-28T11:42:07.013494+00:00  lab10-high-errors: ALARM -> OK  (during latency)
+  2026-11-28T11:43:08.538585+00:00  lab10-high-latency: ALARM -> OK  (during recovery)
+
+DescribeAlarmHistory (StateUpdate):
+  lab10-high-errors: Alarm updated from ALARM to OK
+  lab10-high-errors: Alarm updated from OK to ALARM
+  lab10-high-errors: Alarm updated from INSUFFICIENT_DATA to OK
+  lab10-high-errors: Alarm updated from ALARM to OK
+  lab10-high-errors: Alarm updated from OK to ALARM
+  lab10-high-errors: Alarm updated from INSUFFICIENT_DATA to OK
+  lab10-high-errors: Alarm updated from ALARM to OK
+  lab10-high-errors: Alarm updated from OK to ALARM
+  lab10-high-errors: Alarm updated from INSUFFICIENT_DATA to OK
+  lab10-high-latency: Alarm updated from ALARM to OK
+  lab10-high-latency: Alarm updated from OK to ALARM
+  lab10-high-latency: Alarm updated from INSUFFICIENT_DATA to OK
+  lab10-high-latency: Alarm updated from ALARM to OK
+  lab10-high-latency: Alarm updated from OK to ALARM
+  lab10-high-latency: Alarm updated from INSUFFICIENT_DATA to OK
+  lab10-high-latency: Alarm updated from ALARM to OK
+  lab10-high-latency: Alarm updated from OK to ALARM
+  lab10-high-latency: Alarm updated from INSUFFICIENT_DATA to OK
