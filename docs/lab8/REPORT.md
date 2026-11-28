@@ -40,7 +40,6 @@ lab8/
 ├── lambda/handler.py    # код Lambda (маршрутизація за httpMethod + pathParameters)
 ├── deploy.sh            # автоматизація: AWS CLI (таблиця, роль, Lambda, API Gateway)
 └── test.sh              # наскрізна перевірка через HTTP
-docs/lab8/REPORT.md      # цей звіт
 ```
 
 ## 3. Послідовність розгортання
@@ -195,10 +194,10 @@ $ aws dynamodb scan --table-name items
 ```bash
 cd lab8
 docker compose up -d
-bash deploy.sh        # виведе Base URL
+bash deploy.sh       
 bash test.sh
 ```
-Якщо `aws` недоступний як команда, можна задати `AWS_CLI="python -m awscli"` (або `awslocal`-обгортку).
+
 
 ## 7. Висновки
 Розгорнуто повний serverless-стек локально без хмарного акаунта: HTTP API на API Gateway маршрутизує запити до Lambda, яка виконує операції створення, отримання (одиничного й списку) та видалення записів у DynamoDB. Розгортання повністю відтворюване скриптом AWS CLI; той самий код і команди застосовні до реального AWS після заміни endpoint і облікових даних.
